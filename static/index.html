@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OCR Image Reader</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h2>📄 OCR Image to Text</h2>
+      <p>Unggah gambar (.png) untuk membaca teks-nya</p>
+
+      <form id="uploadForm">
+        <input type="file" id="fileInput" accept="image/png" required />
+        <button type="submit">Upload & Ekstrak Teks</button>
+      </form>
+
+      <div id="result" class="hidden">
+        <h3>🧠 Hasil OCR:</h3>
+        <pre id="outputText"></pre>
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("uploadForm");
+      const resultDiv = document.getElementById("result");
+      const outputText = document.getElementById("outputText");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const fileInput = document.getElementById("fileInput");
+        const file = fileInput.files[0];
+        if (!file) return alert("Pilih gambar terlebih dahulu!");
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        resultDiv.classList.remove("hidden");
+        outputText.textContent = "⏳ Sedang memproses OCR...";
+
+        try {
+          const response = await fetch("http://127.0.0.1:8000/upload_image", {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (data.status === "success") {
+            outputText.textContent =
+              data.extracted_text || "(Tidak ada teks terdeteksi)";
+          } else {
+            outputText.textContent = "❌ Error: " + data.message;
+          }
+        } catch (error) {
+          outputText.textContent = "⚠️ Gagal terhubung ke server!";
+          console.error(error);
+        }
+      });
+    </script>
+  </body>
+</html>
